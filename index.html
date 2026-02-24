@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Itim&display=swap" rel="stylesheet">
+    <title>Cohesion and Transitions</title>
+    <link rel="icon" type="image/x-icon" href="./assets/Logo_last.png" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: url("assets/Backgrounds.png");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            object-fit: cover;
+            min-height: 100vh;
+        }
+
+        #heading {
+            text-align: center;
+            background-color: whitesmoke;
+            padding: 5px 20px;
+            margin: 10px auto;
+            color: black;
+            font-size: 2em;
+            font-weight: 600;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            width: fit-content;
+            border-radius: 10px;
+        }
+
+        .activity {
+            margin: 15px auto;
+            padding: 0 2%;
+            display: flex;
+            gap: 2%;
+            align-items: flex-start;
+        }
+
+        /* Question Buttons Sidebar - 6% */
+        .sidebar {
+            width: 100px;
+            height: fit-content;
+            max-height: 65vh;
+            overflow-y: auto;
+        }
+
+        .sidebar h3 {
+            color: white;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .questionButtons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        
+       .qBtn {
+            padding: 12% 9%;
+            border: none;
+            border-radius: 10px;
+            background-color: #f5f5f5; /* Grayish white background */
+            color: black;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            width: 85%;
+            text-align: center;
+            box-shadow: 4px 4px 8px rgba(0, 0, 0, 0.8); /* Dark shadow bottom right */
+            position: relative;
+        }
+
+        .qBtn:hover {
+            background-color: #e8e8e8;
+            transform: translateY(-1px);
+            box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.7);
+        }
+
+        .qBtn.active {
+            background-color: #f5f5f5;
+            box-shadow: none; /* Remove shadow when active */
+            border: 3px solid #000; /* Dark black outline */
+            transform: translateY(2px); /* Pressed effect */
+        }
+
+        .qBtn:active {
+            box-shadow: none;
+            border: 3px solid #000;
+            transform: translateY(2px);
+        }
+
+        /* Story Section - 45% */
+        .storySection {
+            flex: 0 0 45%;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            max-height: 70vh;
+            min-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .storyContent {
+            font-size: 1.4em;
+            /* line-height: 1.8; */
+            color: #333;
+        }
+
+        .storyContent p {
+            margin-bottom: 15px;
+        }
+
+        .storyContent strong {
+            color: #667eea;
+        }
+
+        /* Question Section - 45% */
+        .questionSection {
+            flex: 0 0 45%;
+            display: flex;
+            flex-direction: column;
+           
+        }
+
+        .questionContainer {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+             max-height: 70vh;
+            min-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .questionText {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            color: #333;
+            line-height: 1.4;
+            text-align: center;
+        }
+
+        .optionGrid {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex: 1;
+        }
+
+        .optionBtn {
+            padding: 20px;
+            border: 3px solid #ddd;
+            border-radius: 15px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.3em;
+            text-align: center;
+            position: relative;
+        }
+
+        .optionBtn:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+            transform: translateX(5px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .optionBtn.correct {
+            background: #d4edda;
+            border-color: #4CAF50;
+            color: #155724;
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.4);
+        }
+
+        .optionBtn.incorrect {
+            background: #f8d7da;
+            border-color: #f44336;
+            color: #721c24;
+            box-shadow: 0 8px 25px rgba(244, 67, 54, 0.4);
+        }
+
+        .feedbackSection {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+        }
+
+        .feedbackText {
+            font-size: 1.2em;
+            font-weight: bold;
+            flex: 1;
+        }
+
+        .emoji {
+            font-size: 1.5em;
+            margin-right: 10px;
+        }
+
+        .nextBtn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .nextBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(76, 175, 80, 0.4);
+        }
+
+        .finalScreen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 400px;
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            border-radius: 20px;
+            color: white;
+            font-size: 2em;
+            text-align: center;
+        }
+
+        /* Scrollbar styling */
+        .storySection::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .storySection::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .storySection::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        .storySection::-webkit-scrollbar-thumb:hover {
+            background: #764ba2;
+        }
+
+        /* Question Container Scrollbar styling */
+        .questionContainer::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .questionContainer::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .questionContainer::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        .questionContainer::-webkit-scrollbar-thumb:hover {
+            background: #764ba2;
+        }
+        /* Final full screen mode */
+.fullscreen-final .sidebar,
+.fullscreen-final .storySection {
+    display: none !important;
+}
+
+.fullscreen-final .questionSection {
+    flex: 0 0 100% !important;
+    max-width: 100% !important;
+}
+
+.fullscreen-final .questionContainer {
+    max-height: none;
+    height: 70vh;
+}
+
+
+        /* Responsive design */
+        
+    </style>
+</head>
+
+<body>
+    <div class="header" style="
+      width: auto;
+      box-shadow: 5px 5px 10px rgb(0, 0, 0);
+      padding-bottom: 10px;
+      background-color: white;
+    ">
+        <img src="./assets/Logo.png" width="5%" style="float: left; margin-top: 25px; text-align: left"
+            class="img-responsive" />
+        <span>
+            <img src="./assets/header.png" width="30%" height="" class="img-responsive" style="text-align: left" />
+        </span>
+    </div>
+    <audio id="correctSound" src="assets/points.mp3" preload="auto"></audio>
+<audio id="wrongSound" src="assets/fail.mp3" preload="auto"></audio>
+    <div>
+        <p id="heading">Cohesion and Transitions</p>
+    </div>
+
+    <div class="activity">
+        <!-- Left Sidebar - Question Buttons (6%) -->
+        <div class="sidebar">
+            <div class="questionButtons" id="questionButtons"></div>
+        </div>
+
+        <!-- Middle - Story Section (45%) -->
+        <div class="storySection">
+            <div class="storyContent" id="storyContent"></div>
+        </div>
+
+        <!-- Right - Question Section (45%) -->
+        <div class="questionSection">
+            <div class="questionContainer">
+                <div id="questionContent" class="questionContent"></div>
+
+                <div class="finalScreen" id="finalScreen" style="display:none;">
+                    <div>
+                        <h2>🎉 Well Done!</h2>
+                        <p>You've completed all questions!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentIndex = 0;
+        let selectedAnswer = null;
+        let data = [
+  
+  {
+    "questionNo": "Q1",
+    "question": "Read the following passage. It sounds choppy and unnatural. Which option below shows the best rewrite of the underlined part using a coordinating conjunction?<br>\"Neha had been preparing for the school play for weeks. She had memorised every single line. She had rehearsed her expressions in front of the mirror every evening. <b><u><i>She stepped onto the stage. Her mind went completely blank.</b></u></i>\"",
+    "options": [
+      "She stepped onto the stage, for her mind went completely blank.",
+      "She stepped onto the stage, and her mind went completely blank.",
+      "She stepped onto the stage, so her mind went completely blank.",
+      "She stepped onto the stage, nor her mind went completely blank."
+    ],
+    "correct": 1
+  },
+  {
+    "questionNo": "Q2",
+    "question": "Read the following passage. The underlined part sounds choppy and disconnected. Which option rewrites it most smoothly using a coordinating conjunction?<br>\"The annual school trip to the nature reserve had finally arrived. Everyone had been talking about it for weeks. The students boarded the bus excitedly and found their seats. <b><u><i>The bus broke down halfway through the journey. The teachers decided to turn back and head to school.</b></u></i>\"",
+    "options": [
+      "The bus broke down halfway through the journey, and the teachers decided to turn back and head to school.",
+      "The bus broke down halfway through the journey, nor the teachers decided to turn back and head to school.",
+      "The bus broke down halfway through the journey, yet the teachers decided to turn back and head to school.",
+      "The bus broke down halfway through the journey, for the teachers decided to turn back and head to school."
+    ],
+    "correct": 0
+  },
+  {
+    "questionNo": "Q3",
+    "question": "Read the following passage. The underlined part sounds abrupt. Which option rewrites it most smoothly using a subordinating conjunction?<br>\"Zara had been saving her pocket money for three whole months. She wanted to buy a professional set of watercolour paints. She carefully counted her savings one evening and smiled to herself.<b><u><i> She had enough money. She rushed to the art supply store the very next morning.</b></u></i>\"",
+    "options": [
+      "She had enough money although she rushed to the art supply store the very next morning.",
+      "Unless she had enough money, she rushed to the art supply store the very next morning.",
+      "Since she had enough money, she rushed to the art supply store the very next morning.",
+      "She had enough money so that she rushed to the art supply store the very next morning."
+    ],
+    "correct": 2
+  },
+  {
+    "questionNo": "Q4",
+    "question": "Read the following passage. The underlined part sounds abrupt and disconnected. Which option joins it most smoothly using a subordinating conjunction?<br>\"Rajan had always wanted to visit the mountains. His family had been planning the trip for months. They packed their warmest clothes and their hiking boots. <b><u><i>The trip got cancelled. Rajan was heartbroken.</b></u></i>\"",
+    "options": [
+      "Although the trip got cancelled, Rajan was heartbroken.",
+      "Unless the trip got cancelled, Rajan was heartbroken.",
+      "When the trip got cancelled, Rajan was heartbroken.",
+      "So that the trip got cancelled, Rajan was heartbroken."
+    ],
+    "correct": 2
+  },
+  {
+    "questionNo": "Q5",
+    "question": "A teacher gave the following passage to four students and asked them to rewrite it by replacing the repeated words with correct pronouns so the passage reads smoothly. Who rewrote it correctly?<br>\"<b><u><i>Amir loved football more than anything else. Amir played football every evening after school. Amir's friends often joined Amir on the ground near Amir's house. The friends and Amir would play until it got dark.</b></u></i>\"",
+    "options": [
+      "Ritu wrote: \"Amir loved football more than anything else. Him played it every evening after school. Amir's friends often joined himself on the ground near his house. They would play until it got dark.\"",
+      "Sana wrote: \"Amir loved football more than anything else. He played it every evening after school. His friends often joined him on the ground near his house. They would play until it got dark.\"",
+      "Kabir wrote: \"Amir loved football more than anything else. He played it every evening after school. They friends often joined them on the ground near their house. Them would play until it got dark.\"",
+      "Diya wrote: \"Amir loved football more than anything else. It played them every evening after school. His friends often joined he on the ground near his house. They would play until it got dark.\""
+    ],
+    "correct": 1
+  },
+  {
+    "questionNo": "Q6",
+    "question": "A teacher asked four students to rewrite the following passage by correcting the last sentence. Who chose correctly?<br>\"Meera had studied every chapter thoroughly the night before her science exam. She had even made colour-coded notes for each topic.<b><u><i> She could not answer the very first question when the paper was handed out.</b></u></i>\"",
+    "options": [
+      "Rohan wrote: \"Furthermore, she could not answer the very first question when the paper was handed out.\"",
+      "Anya wrote: \"For instance, she could not answer the very first question when the paper was handed out.\"",
+      "Vikram wrote: \"As a result, she could not answer the very first question when the paper was handed out.\"",
+      "Leela wrote: \"However, she could not answer the very first question when the paper was handed out.\""
+    ],
+    "correct": 3
+  },
+  {
+    "questionNo": "Q7",
+    "question": "Read the following passage. One sentence is missing an obvious conjunction that would make the transition between ideas much clearer. Which sentence is it?<br>\"<b><i>The school organised a big annual sports day. All students had been practising their events for three weeks.<br>(A) The weather was perfect, and the grounds looked wonderful.<br>(B) The 100-metre race was exciting, for the top three students were extremely close.<br>(C) It started raining heavily. The entire event had to be stopped.<br>(D) The students were disappointed, but they hoped it would be rescheduled soon.</b></i>\"",
+    "options": [
+      "Sentence A",
+      "Sentence B",
+      "Sentence C",
+      "Sentence D"
+    ],
+    "correct": 2
+  },
+  {
+    "questionNo": "Q8",
+    "question": "Read the following passage. The underlined words are repeated unnecessarily. Which option correctly replaces both underlined parts with appropriate pronouns so the passage flows smoothly?<br>\"Last summer, my cousin Layla visited us from another city. <b><u><i>Layla</b></u></i> had never seen the sea before. We took <b><u><i>Layla</b></u></i> to the beach on the very first day, and she absolutely loved it.\"",
+    "options": [
+      "She had never seen the sea before. We took her to the beach on the very first day.",
+      "Her had never seen the sea before. We took she to the beach on the very first day.",
+      "They had never seen the sea before. We took them to the beach on the very first day.",
+      "She had never seen the sea before. We took they to the beach on the very first day."
+    ],
+    "correct": 0
+  },
+  {
+    "questionNo": "Q9",
+    "question": "Which of the following sentences uses a connective that shows contrast?",
+    "options": [
+      "\"Rohan is brilliant at maths. In addition, he also tops his science class every semester.\"",
+      "\"The cafe was packed with customers all morning. Therefore, the staff ran out of sandwiches by noon.\"",
+      "\"Priya practises basketball every single day after school. However, she was not selected for the school team.\"",
+      "\"The library opens at nine every morning. For instance, students can borrow up to five books at a time.\""
+    ],
+    "correct": 2
+  },
+  {
+    "questionNo": "Q10",
+    "question": "Which of the following sentences uses a connective that shows time or sequence?",
+    "options": [
+      "\"The concert tickets sold out within minutes. Therefore, thousands of fans were left disappointed.\"",
+      "\"The band was extremely popular all over the country. In addition, they had just released a new album.\"",
+      "\"First, the opening act performed for thirty minutes. Then, the lights dimmed and the main band walked on stage.\"",
+      "\"The crowd was enormous and loud. However, the sound system kept cutting out throughout the show.\""
+    ],
+    "correct": 2
+  }
+]
+
+
+        window.onload = () => {
+            renderButtons();
+            renderStory();
+            renderQuestion();
+        };
+
+        function renderButtons() {
+            const container = document.getElementById('questionButtons');
+            container.innerHTML = '';
+            data.forEach((item, index) => {
+                const btn = document.createElement('button');
+                btn.innerText = item.questionNo;
+                btn.className = 'qBtn' + (index === currentIndex ? ' active' : '');
+                btn.onclick = () => {
+                    currentIndex = index;
+                    selectedAnswer = null;
+                    renderStory();
+                    renderQuestion();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function renderStory() {
+    const storyContent = document.getElementById('storyContent');
+    const q = data[currentIndex];
+
+    // Display QUESTION instead of story
+    storyContent.innerHTML = `
+        
+        <p style="font-size:1.5rem;  text-align:left;">
+            ${q.question}
+        </p>
+    `;
+}
+
+
+
+        function renderQuestion() {
+            const questionContent = document.getElementById('questionContent');
+            const finalScreen = document.getElementById('finalScreen');
+
+            if (currentIndex >= data.length) {
+    questionContent.style.display = 'none';
+    finalScreen.style.display = 'flex';
+
+    // Enable full screen final view
+    document.querySelector('.activity').classList.add('fullscreen-final');
+
+    return;
+}
+
+
+            const q = data[currentIndex];
+            let html = '';
+
+            
+            html += `<div class="optionGrid">`;
+            
+            q.options.forEach((opt, idx) => {
+                html += `<button class="optionBtn" onclick="handleOptionClick(${idx})">${opt}</button>`;
+            });
+
+            html += `</div>`;
+            html += `<div class="feedbackSection">
+                        <p class="feedbackText" id="feedbackText"></p>
+                        <button class="nextBtn" id="nextBtn" style="display:none;" onclick="handleNext()">Next</button>
+                     </div>`;
+
+            questionContent.innerHTML = html;
+            questionContent.style.display = 'block';
+            finalScreen.style.display = 'none';
+            renderButtons();
+        }
+
+        function handleOptionClick(index) {
+    if (selectedAnswer !== null) return;
+
+    selectedAnswer = index;
+    const q = data[currentIndex];
+    const feedback = document.getElementById('feedbackText');
+    const nextBtn = document.getElementById('nextBtn');
+    const optionBtns = document.querySelectorAll('.optionBtn');
+
+    const correctSound = document.getElementById('correctSound');
+    const wrongSound = document.getElementById('wrongSound');
+
+    optionBtns.forEach(btn => btn.style.pointerEvents = 'none');
+
+    if (index === q.correct) {
+        // ✅ Correct answer
+        correctSound.currentTime = 0;
+        correctSound.play();
+
+        optionBtns[index].classList.add('correct');
+        feedback.innerHTML = `<span class='emoji'>✅</span> Correct! Great job!`;
+        feedback.style.color = '#4CAF50';
+
+        nextBtn.innerText = currentIndex + 1 < data.length ? 'Next' : 'Finish';
+        nextBtn.style.display = 'block';
+    } else {
+        // ❌ Wrong answer
+        wrongSound.currentTime = 0;
+        wrongSound.play();
+
+        optionBtns[index].classList.add('incorrect');
+        feedback.innerHTML = `<span class='emoji'>❌</span> Try again!`;
+        feedback.style.color = '#f44336';
+
+        optionBtns.forEach((btn, idx) => {
+            if (idx !== index) btn.style.pointerEvents = 'auto';
+        });
+
+        selectedAnswer = null;
+    }
+}
+
+        function handleNext() {
+            if (currentIndex + 1 < data.length) {
+                currentIndex++;
+                selectedAnswer = null;
+                renderStory();
+                renderQuestion();
+            } else {
+                currentIndex++;
+                renderQuestion();
+            }
+        }
+    </script>
+</body>
+
+</html>
